@@ -1,10 +1,10 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! SigmaOS-chatroom — LAN chat server & client.
 //!
 //! Provides peer discovery, room management, message framing, and presence tracking
 //! for ad-hoc local network communication.
 //!
-//! Inspired by Omarchy's decentralized peer-to-peer Unix tools, Hyprland's instant notification
+//! SigmaOS-native component's decentralized peer-to-peer Unix tools, Hyprland's instant notification
 //! popups, and the cozy Catppuccin Mocha chat styling.
 //!
 //! Principles: zero-dependency framing, bounded history buffers, pure `std`, zero `unsafe`.
