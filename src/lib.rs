@@ -30,7 +30,10 @@ pub enum ChatError {
 impl fmt::Display for ChatError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::InvalidNickname(n) => write!(f, "invalid nickname: '{n}' (must be 1..32 alphanumeric/underscore)"),
+            Self::InvalidNickname(n) => write!(
+                f,
+                "invalid nickname: '{n}' (must be 1..32 alphanumeric/underscore)"
+            ),
             Self::RoomAlreadyExists(r) => write!(f, "room '{r}' already exists"),
             Self::RoomNotFound(r) => write!(f, "room '{r}' not found"),
             Self::UserNotFound(u) => write!(f, "user '{u}' not found"),
@@ -63,7 +66,12 @@ pub struct ChatUser {
 impl ChatUser {
     pub fn new(nickname: impl Into<String>, address: impl Into<String>) -> Result<Self, ChatError> {
         let nick = nickname.into().trim().to_string();
-        if nick.is_empty() || nick.len() > 32 || !nick.chars().all(|c| c.is_alphanumeric() || c == '_' || c == '-') {
+        if nick.is_empty()
+            || nick.len() > 32
+            || !nick
+                .chars()
+                .all(|c| c.is_alphanumeric() || c == '_' || c == '-')
+        {
             return Err(ChatError::InvalidNickname(nick));
         }
         Ok(Self {
@@ -92,7 +100,11 @@ pub struct ChatMessage {
 }
 
 impl ChatMessage {
-    pub fn text(id: u64, sender: impl Into<String>, text: impl Into<String>) -> Result<Self, ChatError> {
+    pub fn text(
+        id: u64,
+        sender: impl Into<String>,
+        text: impl Into<String>,
+    ) -> Result<Self, ChatError> {
         let content = text.into().trim().to_string();
         if content.is_empty() {
             return Err(ChatError::EmptyMessage);
