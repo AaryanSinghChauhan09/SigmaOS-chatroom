@@ -11,12 +11,13 @@
 
 #![forbid(unsafe_code)]
 
+use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, VecDeque};
 use std::fmt;
 
 // ── Error types ──────────────────────────────────────────────────────────────
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ChatError {
     InvalidNickname(String),
     RoomAlreadyExists(String),
@@ -25,6 +26,7 @@ pub enum ChatError {
     EmptyMessage,
     MessageTooLarge(usize),
     UserBanned(String),
+    Io(String),
 }
 
 impl fmt::Display for ChatError {
@@ -40,6 +42,7 @@ impl fmt::Display for ChatError {
             Self::EmptyMessage => write!(f, "message content cannot be empty"),
             Self::MessageTooLarge(sz) => write!(f, "message size {sz} exceeds maximum 4096 bytes"),
             Self::UserBanned(u) => write!(f, "user '{u}' is banned from this room"),
+            Self::Io(m) => write!(f, "io error: {m}"),
         }
     }
 }
@@ -48,7 +51,7 @@ impl std::error::Error for ChatError {}
 
 // ── User & Presence ──────────────────────────────────────────────────────────
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum PresenceStatus {
     Online,
     Away,
@@ -56,7 +59,7 @@ pub enum PresenceStatus {
     Offline,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ChatUser {
     pub nickname: String,
     pub status: PresenceStatus,
@@ -84,14 +87,14 @@ impl ChatUser {
 
 // ── Messages & Framing ───────────────────────────────────────────────────────
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum MessagePayload {
     Text(String),
     FileAnnouncement { filename: String, size_bytes: u64 },
     SystemNotice(String),
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ChatMessage {
     pub id: u64,
     pub sender: String,
@@ -123,7 +126,7 @@ impl ChatMessage {
 
 // ── Chat Room ────────────────────────────────────────────────────────────────
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ChatRoom {
     pub name: String,
     pub topic: String,
@@ -176,6 +179,20 @@ impl ChatRoom {
 
     pub fn history(&self) -> &VecDeque<ChatMessage> {
         &self.history
+    }
+}
+
+impl ChatRoom {
+    /// Persist room state as JSON.
+    pub fn save_to(&self, path: impl AsRef<std::path::Path>) -> Result<(), ChatError> {
+        let data = serde_json::to_string_pretty(self).map_err(|e| ChatError::Io(e.to_string()))?;
+        std::fs::write(path, data).map_err(|e| ChatError::Io(e.to_string()))
+    }
+
+    /// Load a room persisted by `save_to`.
+    pub fn load_from(path: impl AsRef<std::path::Path>) -> Result<Self, ChatError> {
+        let data = std::fs::read_to_string(path).map_err(|e| ChatError::Io(e.to_string()))?;
+        serde_json::from_str(&data).map_err(|e| ChatError::Io(e.to_string()))
     }
 }
 
