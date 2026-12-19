@@ -1,6 +1,6 @@
 ---
 name: sigmaos-chatroom-maintenance
-description: Maintain SigmaOS-chatroom (system): LAN chat server & client
+description: "Maintain SigmaOS-chatroom (system): LAN chat server & client"
 ---
 
 # SigmaOS-chatroom Maintenance & Parity Skill
